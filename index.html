@@ -393,18 +393,19 @@
         let canAnswer = true;
 
         function startGame() {
-            gsap.to("#start-screen", { opacity: 0, scale: 0.8, duration: 0.5, onComplete: () => {
-                document.getElementById("start-screen").classList.remove("active");
-                document.getElementById("quiz-screen").classList.add("active");
-                loadQuestion();
-            }});
+            document.getElementById("start-screen").classList.remove("active");
+            document.getElementById("quiz-screen").classList.add("active");
+            loadQuestion();
+            if (typeof gsap !== 'undefined') {
+                gsap.from("#quiz-screen", { opacity: 0, y: 20, duration: 0.5 });
+            }
         }
 
         function loadQuestion() {
             canAnswer = true;
             const q = questions[currentQuestion];
-            document.getElementById("q-num").innerText = `שאלה ${currentQuestion + 1} מתוך ${questions.length}`;
-            document.getElementById("q-text").innerText = q.q;
+            document.getElementById("q-num").textContent = `שאלה ${currentQuestion + 1} מתוך ${questions.length}`;
+            document.getElementById("q-text").textContent = q.q;
             
             const grid = document.getElementById("options-grid");
             grid.innerHTML = "";
@@ -412,7 +413,7 @@
             q.options.forEach((opt, index) => {
                 const btn = document.createElement("button");
                 btn.className = "option-btn";
-                btn.innerText = opt;
+                btn.textContent = opt;
                 btn.onclick = () => checkAnswer(index, btn);
                 grid.appendChild(btn);
                 
@@ -456,10 +457,10 @@
             setTimeout(() => {
                 currentQuestion++;
                 if (currentQuestion < questions.length) {
-                    gsap.to(".screen.active", { opacity: 0, y: -20, duration: 0.3, onComplete: () => {
-                        loadQuestion();
-                        gsap.to(".screen.active", { opacity: 1, y: 0, duration: 0.3 });
-                    }});
+                    loadQuestion();
+                    if (typeof gsap !== 'undefined') {
+                        gsap.from(".screen.active", { opacity: 0, y: 20, duration: 0.3 });
+                    }
                 } else {
                     showResults();
                 }
@@ -476,7 +477,7 @@
         function showResults() {
             document.getElementById("quiz-screen").classList.remove("active");
             document.getElementById("result-screen").classList.add("active");
-            document.getElementById("final-score").innerText = score;
+            document.getElementById("final-score").textContent = score;
             
             const msg = document.getElementById("result-message");
             const finalMotiv = document.getElementById("motivational-final");
