@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק בוחני הפטנטים הגדול! 🚀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --accent: #f43f5e;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Assistant', 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.15) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #c084fc, #fb7185);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Quiz Styles */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            min-height: 80px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.2rem;
+            border-radius: 1rem;
+            color: var(--text);
+            font-size: 1.1rem;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.2) !important;
+            border-color: #22c55e !important;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 44, 44, 0.2) !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Motivation Quote */
+        #motivation-popup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            background: white;
+            color: var(--bg);
+            padding: 1rem 2rem;
+            border-radius: 5rem;
+            font-weight: 800;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* Result Screen */
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .score-circle::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            right: -15px;
+            bottom: -15px;
+            border-radius: 50%;
+            border: 2px dashed var(--secondary);
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .motivational-final {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: #fb7185;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="motivation-popup">כל הכבוד! אתה בדרך לרשם! 🏆</div>
+
+    <div id="game-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>בוחן הפטנטים <br>האולטימטיבי! 🛡️</h1>
+            <p class="subtitle">האם יש לך את מה שנדרש כדי לעבור את הסמכת רשות הפטנטים? 10 שאלות, גורל אחד!</p>
+            <button class="btn" onclick="startGame()">מתחילים בקרב! 🔥</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="question-number" id="q-num">שאלה 1 מתוך 10</div>
+            <div class="question-text" id="q-text">טוען שאלה...</div>
+            <div class="options-grid" id="options-grid">
+                <!-- Options will be injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <h1>התוצאה הסופית! ✨</h1>
+            <div class="score-circle" id="final-score">0</div>
+            <p id="result-message" class="subtitle">זהו? ציפינו ליותר מבוחן פטנטים לעתיד...</p>
+            <div id="motivational-final" class="motivational-final">אל תפסיק לחפור בתביעות!</div>
+            <button class="btn" onclick="location.reload()">נסה שוב (הפעם בלי Google) 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "מהו התנאי הבסיסי ל'חידוש' על פי סעיף 4 לחוק הפטנטים?",
+                options: [
+                    "ההמצאה לא פורסמה בפומבי לפני מועד הבכורה",
+                    "ההמצאה מועילה לאנושות",
+                    "ההמצאה כוללת לפחות 10 תביעות",
+                    "ההמצאה לא הוגשה בחו\"ל"
+                ],
+                correct: 0
+            },
+            {
+                q: "איזו סמכות ניתנת לרשם הפטנטים לפי סעיף 18?",
+                options: [
+                    "לדרוש רשימת אסמכתאות שצוטטו בבקשות מקבילות",
+                    "לבטל את החוק באופן זמני",
+                    "לרשום פטנט ללא בדיקה כלל",
+                    "להחרים את המצאת המבקש לטובת המדינה"
+                ],
+                correct: 0
+            },
+            {
+                q: "מהי תקופת ה'חסד' (Grace Period) בישראל לפרסום על ידי הממציא לפני ההגשה?",
+                options: [
+                    "12 חודשים (בנסיבות מסוימות לפי סעיף 6)",
+                    "אין תקופת חסד בכלל",
+                    "6 חודשים בלבד",
+                    "5 שנים"
+                ],
+                correct: 0
+            },
+            {
+                q: "על פי סעיף 13, התביעות חייבות להיות:",
+                options: [
+                    "ברורות ומבוססות על התיאור",
+                    "כתובות בשלוש שפות לפחות",
+                    "כוללות לפחות ציור אחד",
+                    "מוגשות על נייר מיוחד"
+                ],
+                correct: 0
+            },
+            {
+                q: "מה לא נחשב להמצאה כשירה לפטנט לפי סעיף 7?",
+                options: [
+                    "שיטה לטיפול רפואי בגוף האדם",
+                    "מכונה חדשה לייצור קפה",
+                    "תוכנה בעלת השפעה טכנולוגית",
+                    "תהליך כימי חדש"
+                ],
+            correct: 0
+            },
+            {
+                q: "מהו המועד לכניסה לשלב הלאומי בישראל עבור בקשת PCT?",
+                options: [
+                    "30 חודשים ממועד הבכורה",
+                    "12 חודשים ממועד הבכורה",
+                    "18 חודשים ממועד הפרסום",
+                    "24 חודשים מהגשת ה-PCT"
+                ],
+                correct: 0
+            },
+            {
+                q: "התקדמות המצאתית (סעיף 5) נבחנת מול:",
+                options: [
+                    "בעל מקצוע ממוצע בתחום",
+                    "גאון בתחום הפיזיקה",
+                    "רשם הפטנטים אישית",
+                    "כל אדם ברחוב"
+                ],
+                correct: 0
+            },
+            {
+                q: "מה קורה אם מבקש לא ענה לדוח בחינה בזמן?",
+                options: [
+                    "הבקשה נחשבת כמי שנזנחה",
+                    "הבקשה מתקבלת אוטומטית",
+                    "המבקש מקבל קנס כספי של 50,000 ש\"ח",
+                    "בוחן הפטנטים חייב להשלים את התשובה במקומו"
+                ],
+                correct: 0
+            },
+            {
+                q: "איזה סוג פטנט לא קיים בישראל?",
+                options: [
+                    "פטנט עיצוב (יש 'מדגם' או 'עיצוב')",
+                    "פטנט על תהליך",
+                    "פטנט על מוצר",
+                    "פטנט על שימוש חדש (בתנאים מסוימים)"
+                ],
+                correct: 0
+            },
+            {
+                q: "מהי תקופת תוקפו של פטנט בישראל (אם שולמו אגרות)?",
+                options: [
+                    "20 שנה ממועד ההגשה",
+                    "15 שנה ממועד הקיבול",
+                    "50 שנה",
+                    "לנצח"
+                ],
+                correct: 0
+            }
+        ];
+
+        const motivations = [
+            "מדהים! אתה חד כמו סכין של בוחן!",
+            "וואו! רשם הפטנטים כבר מתחיל להזיע!",
+            "בול בפוני! סעיף 13 מעולם לא נראה קל יותר!",
+            "אתה מכונה של ידע משפטי!",
+            "פנומנלי! המצאת את עצמך מחדש!",
+            "גאוני! אין עליך!",
+            "פשוט וואו! אתה בדרך לפסגה!"
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        function startGame() {
+            gsap.to("#start-screen", { opacity: 0, scale: 0.8, duration: 0.5, onComplete: () => {
+                document.getElementById("start-screen").classList.remove("active");
+                document.getElementById("quiz-screen").classList.add("active");
+                loadQuestion();
+            }});
+        }
+
+        function loadQuestion() {
+            canAnswer = true;
+            const q = questions[currentQuestion];
+            document.getElementById("q-num").innerText = `שאלה ${currentQuestion + 1} מתוך ${questions.length}`;
+            document.getElementById("q-text").innerText = q.q;
+            
+            const grid = document.getElementById("options-grid");
+            grid.innerHTML = "";
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+                
+                gsap.from(btn, { 
+                    opacity: 0, 
+                    x: index % 2 === 0 ? 50 : -50, 
+                    delay: 0.2 + (index * 0.1),
+                    duration: 0.4,
+                    ease: "back.out(1.7)"
+                });
+            });
+
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById("progress-fill").style.width = `${progress}%`;
+        }
+
+        function checkAnswer(idx, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correct = questions[currentQuestion].correct;
+            const buttons = document.querySelectorAll(".option-btn");
+
+            if (idx === correct) {
+                score++;
+                btn.classList.add("correct");
+                showMotivation();
+                gsap.to(btn, { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1 });
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#6366f1', '#a855f7', '#f43f5e']
+                });
+            } else {
+                btn.classList.add("wrong");
+                buttons[correct].classList.add("correct");
+                gsap.to(btn, { x: 10, duration: 0.1, yoyo: true, repeat: 5 });
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    gsap.to(".screen.active", { opacity: 0, y: -20, duration: 0.3, onComplete: () => {
+                        loadQuestion();
+                        gsap.to(".screen.active", { opacity: 1, y: 0, duration: 0.3 });
+                    }});
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+
+        function showMotivation() {
+            const popup = document.getElementById("motivation-popup");
+            popup.innerText = motivations[Math.floor(Math.random() * motivations.length)];
+            gsap.to(popup, { y: 50, opacity: 1, duration: 0.5, ease: "back.out" });
+            gsap.to(popup, { y: -150, opacity: 0, duration: 0.5, delay: 1.5 });
+        }
+
+        function showResults() {
+            document.getElementById("quiz-screen").classList.remove("active");
+            document.getElementById("result-screen").classList.add("active");
+            document.getElementById("final-score").innerText = score;
+            
+            const msg = document.getElementById("result-message");
+            const finalMotiv = document.getElementById("motivational-final");
+            
+            if (score === 10) {
+                msg.innerText = "אלוהי הפטנטים! רשם הפטנטים הבא של מדינת ישראל!";
+                finalMotiv.innerText = "עלה והצלח, כל בקשה היא עולם ומלואו! 👑";
+            } else if (score >= 7) {
+                msg.innerText = "מרשים ביותר! אתה בהחלט בוחן מן השורה!";
+                finalMotiv.innerText = "עוד קצת חרישה על הפסיקה ואתה שם! 📚";
+            } else {
+                msg.innerText = "הממ... אולי כדאי לשקול קריירה כעורך דין לענייני משפחה?";
+                finalMotiv.innerText = "אל תתייאש, גם דה-וינצ'י לא קיבל פטנט ביום אחד! 💡";
+            }
+
+            gsap.from("#result-screen > *", { 
+                opacity: 0, 
+                y: 30, 
+                stagger: 0.2, 
+                duration: 0.8, 
+                ease: "power3.out" 
+            });
+
+            if (score >= 7) {
+                const duration = 5 * 1000;
+                const animationEnd = Date.now() + duration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                const interval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+                    const particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+                }, 250);
+            }
+        }
+
+        // Create background particles
+        for(let i = 0; i < 20; i++) {
+            const p = document.createElement("div");
+            p.className = "particle";
+            document.body.appendChild(p);
+            gsap.set(p, { 
+                x: Math.random() * window.innerWidth, 
+                y: Math.random() * window.innerHeight,
+                scale: Math.random() * 2
+            });
+            
+            gsap.to(p, {
+                x: "+=" + (Math.random() * 200 - 100),
+                y: "+=" + (Math.random() * 200 - 100),
+                duration: 5 + Math.random() * 10,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        }
+    </script>
+</body>
+</html>
